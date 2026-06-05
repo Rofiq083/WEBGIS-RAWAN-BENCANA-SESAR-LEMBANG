@@ -7,83 +7,54 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css">
 <style>
-html,body,#map{height:100%;margin:0;padding:0;}
+html,body,#map{height:100%;margin:0}
 #panel{
-  position:absolute;top:10px;right:10px;z-index:1000;
-  background:#fff;padding:14px 16px;border-radius:12px;
-  width:290px;box-shadow:0 3px 14px rgba(0,0,0,.28);
-  font-family:Arial,sans-serif;font-size:13px;
-  max-height:90vh;overflow-y:auto;
+position:absolute;top:10px;right:10px;z-index:1000;
+background:#fff;padding:10px;border-radius:10px;
+width:280px;box-shadow:0 2px 10px rgba(0,0,0,.25);
+font-family:Arial,sans-serif;
 }
 #panel.hidden{display:none}
-#panel h3{margin:0 0 10px;font-size:15px;color:#2c3e50}
-#panel p{margin:5px 0}
-.btn{width:100%;margin-top:6px;padding:8px;border:none;border-radius:8px;cursor:pointer;font-size:13px;color:#fff;}
-.btn-blue{background:#2980b9;} .btn-blue:hover{background:#1a6fa0;}
-.btn-red{background:#c0392b;} .btn-red:hover{background:#a93226;}
 #toggle{
-  position:absolute;top:10px;right:10px;z-index:1100;
-  background:white;border:none;border-radius:8px;padding:10px 14px;
-  cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25);font-size:13px;
+position:absolute;top:10px;right:10px;z-index:1100;
+background:white;border:none;border-radius:8px;padding:10px;cursor:pointer;
+box-shadow:0 2px 10px rgba(0,0,0,.25);
 }
 .floating{
-  position:absolute;bottom:20px;right:20px;z-index:1100;
-  background:#2980b9;border:none;border-radius:50%;
-  width:48px;height:48px;font-size:20px;cursor:pointer;
-  box-shadow:0 2px 10px rgba(0,0,0,.3);color:white;
+position:absolute;bottom:20px;right:20px;z-index:1100;
+background:white;border:none;border-radius:50%;
+width:50px;height:50px;font-size:24px;cursor:pointer;
+box-shadow:0 2px 10px rgba(0,0,0,.25);
+display:flex;align-items:center;justify-content:center;
 }
+.btn{width:100%;margin-top:5px;padding:5px;cursor:pointer}
 #legend{
-  position:absolute;bottom:20px;left:10px;z-index:1000;
-  background:white;padding:10px 14px;border-radius:10px;
-  font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.2);
-  font-family:Arial,sans-serif;line-height:2;
+position:absolute;bottom:20px;left:10px;z-index:1000;
+background:white;padding:10px;border-radius:8px;
+font-family:Arial,sans-serif;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.2);
 }
-#legend b{display:block;margin-bottom:2px;font-size:13px;}
-.leg-sym{display:inline-flex;align-items:center;margin-right:6px;}
-.leg-line{display:inline-block;height:3px;width:22px;border-radius:2px;vertical-align:middle;}
-.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:bold;color:#fff;}
-.gps-dot{
-  width:14px;height:14px;border-radius:50%;
-  background:#2980b9;border:3px solid white;
-  box-shadow:0 0 0 2px #2980b9;
-  animation:pulse 2s infinite;
-}
-@keyframes pulse{
-  0%  {box-shadow:0 0 0 0 rgba(41,128,185,.6);}
-  70% {box-shadow:0 0 0 10px rgba(41,128,185,0);}
-  100%{box-shadow:0 0 0 0 rgba(41,128,185,0);}
-}
+.leg-item{margin:4px 0;display:flex;align-items:center}
+.leg-color{width:20px;height:10px;margin-right:8px;border:1px solid #000}
 </style>
 </head>
 <body>
 <div id="map"></div>
-<button id="toggle">☰ Info</button>
-
+<button id="toggle">✕</button>
 <div id="panel">
-  <h3>🗺️ WebGIS Risiko & Evakuasi Sesar Lembang</h3>
-  <p><b>GPS:</b> <span id="gps">menunggu sinyal...</span></p>
-  <p><b>Akurasi:</b> <span id="acc">-</span></p>
-  <hr style="border:none;border-top:1px solid #eee;margin:8px 0">
-  <p><b>Status Zona:</b><br><span id="risk">belum dianalisis</span></p>
-  <p><b>Jarak ke Sesar:</b> <span id="dist">-</span></p>
-  <hr style="border:none;border-top:1px solid #eee;margin:8px 0">
-  <p style="color:#666;font-size:12px">📌 Klik peta untuk menentukan titik tujuan evakuasi.</p>
-  <button class="btn btn-blue" onclick="buatRute()">🚶 Buat Jalur Evakuasi</button>
-  <button class="btn btn-red"  onclick="hapusRute()">🗑️ Hapus Rute</button>
+<h3>Info Risiko Sesar</h3>
+<p>GPS: <span id="gps">Mencari satelit...</span></p>
+<p>Status: <span id="risk">Menghitung posisi...</span></p>
+<button class="btn" onclick="buatRute()">Buat Rute Evakuasi</button>
+<button class="btn" onclick="hapusRute()">Hapus Rute</button>
 </div>
 
 <div id="legend">
-  <b>Legenda</b>
-  <div><span class="leg-line" style="background:#1a1a1a;height:5px"></span> &nbsp;Jalur Utama Sesar Lembang</div>
-  <div><span class="leg-line" style="background:#c0392b;height:3px"></span> &nbsp;Buffer Zona 1 (paling dekat)</div>
-  <div><span class="leg-line" style="background:#e67e22;height:3px"></span> &nbsp;Buffer Zona 2</div>
-  <div><span class="leg-line" style="background:#d4ac0d;height:3px"></span> &nbsp;Buffer Zona 3</div>
-  <div><span class="leg-line" style="background:#27ae60;height:3px"></span> &nbsp;Buffer Zona 4</div>
-  <div><span class="leg-line" style="background:#2c3e50;height:2px"></span> &nbsp;Batas Desa</div>
-  <div>🔵 Posisi Saya &nbsp; 🏁 Titik Tujuan</div>
+<h4>Legenda</h4>
+<div class="leg-item"><div class="leg-color" style="background:#bdc3c7;opacity:0.5"></div>Batas Desa</div>
+<div class="leg-item"><div class="leg-color" style="background:#ff0000"></div>Buffer Patahan</div>
 </div>
 
-<button class="floating" onclick="fokusGPS()" title="Fokus ke posisi saya">📍</button>
+<button class="floating" onclick="fokusGPS()">📍</button>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-omnivore@0.3.4/leaflet-omnivore.min.js"></script>
@@ -91,240 +62,117 @@ html,body,#map{height:100%;margin:0;padding:0;}
 <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
 
 <script>
-// ========== PETA ==========
 const map = L.map('map').setView([-6.83, 107.60], 12);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-  maxZoom:19, attribution:'© <a href="https://openstreetmap.org">OpenStreetMap</a>'
-}).addTo(map);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
 
-document.getElementById('toggle').onclick = () => {
-  const p = document.getElementById('panel');
-  document.getElementById('toggle').textContent =
-    p.classList.toggle('hidden') ? '☰ Info' : '✕ Tutup';
+document.getElementById('toggle').onclick=()=>{
+ const p=document.getElementById('panel');
+ p.classList.toggle('hidden');
+ document.getElementById('toggle').innerText=p.classList.contains('hidden')?'☰':'✕';
 };
 
-// ========== JALUR SESAR UTAMA (Garis Tengah Geologi) ==========
-const faultLineCoords = [
-  [-6.8257, 107.4780], [-6.8380, 107.4920], [-6.8430, 107.5080],
-  [-6.8390, 107.5220], [-6.8340, 107.5340], [-6.8290, 107.5440],
-  [-6.8270, 107.5550], [-6.8250, 107.5650], [-6.8230, 107.5750],
-  [-6.8215, 107.5860], [-6.8210, 107.5990], [-6.8215, 107.6100],
-  [-6.8225, 107.6210], [-6.8255, 107.6350], [-6.8300, 107.6500],
-  [-6.8330, 107.6620], [-6.8340, 107.6780], [-6.8330, 107.6960],
-  [-6.8300, 107.7100], [-6.8290, 107.7200]
-];
+// Memuat KML Sesar Lembang
+const kml = omnivore.kml('SESAR_LEMBANG.kml').addTo(map);
 
-const faultLine = L.polyline(faultLineCoords, {
-  color: '#1a1a1a',
-  weight: 5,
-  opacity: 0.9,
-  dashArray: '10, 5'
-}).addTo(map);
-faultLine.bindPopup('<b>Jalur Utama Sesar Lembang</b><br>Panjang ~29 km (Padalarang–Cisarua)');
+let user, userCircle, userPos, safePoint, route;
 
-// Format koordinat untuk Turf.js [bujur, lintang]
-const faultLineTurf = turf.lineString(faultLineCoords.map(c => [c[1], c[0]]));
-
-// ========== WARNA BUFFER ZONA ==========
-const bufferColors = {
-  '1': { color:'#c0392b', weight:2.5, opacity:0.9 },
-  '2': { color:'#e67e22', weight:2.0, opacity:0.85 },
-  '3': { color:'#d4ac0d', weight:2.0, opacity:0.85 },
-  '4': { color:'#27ae60', weight:2.0, opacity:0.80 }
-};
-
-const bufferLines = []; 
-const desaLayer   = L.layerGroup().addTo(map);
-const bufferLayer = L.layerGroup().addTo(map);
-
-// ========== MUAT KML ==========
-const kmlLayer = omnivore.kml('SESAR_LEMBANG.kml')
-  .on('ready', function() {
-    map.fitBounds(this.getBounds());
-
-    this.eachLayer(function(layer) {
-      if (!layer.toGeoJSON) return;
-      const gj = layer.toGeoJSON();
-      if (!gj.geometry) return;
-
-      const geomType = gj.geometry.type;
-      const props = gj.properties || {};
-      const name  = (props.name || props.Name || props.NAME || '').toString().trim();
-
-      // Polygon -> Batas Desa
-      if (geomType === 'Polygon' || geomType === 'MultiPolygon') {
-        const l = L.geoJSON(gj, {
-          style: () => ({
-            color:'#2c3e50', weight:1.5, opacity:0.8,
-            fillColor:'#bdc3c7', fillOpacity:0.12
-          })
-        });
-        l.bindPopup(`<b>Desa:</b> ${name || 'Batas Wilayah'}`);
-        desaLayer.addLayer(l);
-        kmlLayer.removeLayer(layer);
-      }
-
-      // LineString -> Buffer Patahan
-      else if (geomType === 'LineString' || geomType === 'MultiLineString') {
-        const s = bufferColors[name] || { color: '#c0392b', weight: 4.0, opacity: 0.9 };
-        layer.setStyle({ color:s.color, weight:s.weight, opacity:s.opacity });
-
-        const zonaLabel = {
-          '1':'Zona 1 – Sangat Dekat Sesar',
-          '2':'Zona 2 – Dekat Sesar',
-          '3':'Zona 3 – Menengah',
-          '4':'Zona 4 – Jauh dari Sesar'
-        }[name] || 'Buffer Patahan';
-        layer.bindPopup(`<b>Buffer Patahan</b><br>${zonaLabel}`);
-
-        // Ambil data garis untuk keperluan analisis jarak realtime
-        const coords = gj.geometry.type === 'LineString'
-          ? [gj.geometry.coordinates]
-          : gj.geometry.coordinates;
-        coords.forEach(c => { if (c.length >= 2) bufferLines.push(turf.lineString(c)); });
-
-        bufferLayer.addLayer(layer);
-        kmlLayer.removeLayer(layer);
-      }
-    });
-
-    desaLayer.bringToBack();
-    bufferLayer.bringToFront();
-    faultLine.bringToFront();
-
-    startGPS();
-  })
-  .on('error', function() {
-    console.error('KML gagal dimuat');
-    startGPS();
-  })
-  .addTo(map);
-
-// ========== GPS REALTIME ==========
-let userPos    = null;
-let userMarker = null;
-let userCircle = null;
-
-const gpsIcon = L.divIcon({
-  className: '',
-  html: '<div class="gps-dot"></div>',
-  iconSize: [14,14], iconAnchor: [7,7], popupAnchor: [0,-10]
-});
-
-function startGPS() {
+// ========== PERBAIKAN SISTEM GEOLOCATION GPS REALTIME ==========
+function mulaiPelacakanGPS() {
   if (!navigator.geolocation) {
-    document.getElementById('gps').textContent = 'GPS tidak didukung';
+    document.getElementById('gps').innerText = "Koneksi GPS tidak didukung browser";
     return;
   }
-  navigator.geolocation.watchPosition(onGPSSuccess, onGPSError,
-    { enableHighAccuracy:true, maximumAge:3000, timeout:15000 });
+
+  // Melacak koordinat secara terus-menerus (Realtime)
+  navigator.geolocation.watchPosition(
+    (position) => {
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+      const akurasi = position.coords.accuracy;
+      userPos = L.latLng(lat, lng);
+
+      // Update Teks Koordinat di Panel
+      document.getElementById('gps').innerText = lat.toFixed(5) + ', ' + lng.toFixed(5);
+
+      // Gambar Marker Posisi Realtime User di Peta
+      if (!user) {
+        user = L.marker(userPos).addTo(map).bindPopup("<b>Posisi Anda Sekarang</b>").openPopup();
+        userCircle = L.circle(userPos, { radius: akurasi, color: '#2980b9', fillOpacity: 0.1 }).addTo(map);
+        map.setView(userPos, 14); // Otomatis arahkan kamera ke lokasi user saat pertama kali ketemu
+      } else {
+        user.setLatLng(userPos);
+        userCircle.setLatLng(userPos);
+        userCircle.setRadius(akurasi);
+      }
+
+      // Hitung ulang analisis risiko spasial terhadap buffer patahan
+      cekRisiko();
+    },
+    (error) => {
+      // Deteksi jika terjadi eror sistem lokasi
+      const pesanError = {
+        1: "Akses lokasi ditolak! Harap izinkan GPS di browser Anda.",
+        2: "Sinyal GPS lemah atau tidak ditemukan.",
+        3: "Waktu pencarian GPS habis (Timeout)."
+      };
+      document.getElementById('gps').innerText = pesanError[error.code] || "GPS Error";
+    },
+    {
+      enableHighAccuracy: true, // Memaksa HP menggunakan GPS Satelit berkurasi tinggi, bukan BTS internet
+      maximumAge: 1000,         // Refresh setiap 1 detik
+      timeout: 10000
+    }
+  );
 }
 
-function onGPSSuccess(pos) {
-  const { latitude:lat, longitude:lng, accuracy:acc } = pos.coords;
-  userPos = L.latLng(lat, lng);
+// Jalankan pelacakan lokasi setelah peta siap
+mulaiPelacakanGPS();
 
-  document.getElementById('gps').textContent = lat.toFixed(5) + ', ' + lng.toFixed(5);
-  document.getElementById('acc').textContent = '± ' + Math.round(acc) + ' m';
+function cekRisiko(){
+ if(!userPos) return;
+ let danger=false;
 
-  if (!userMarker) {
-    userMarker = L.marker(userPos, { icon:gpsIcon, zIndexOffset:1000 })
-      .addTo(map).bindPopup('📍 Posisi Anda');
-    userCircle = L.circle(userPos, {
-      radius:acc, color:'#2980b9',
-      fillColor:'#2980b9', fillOpacity:0.08, weight:1
-    }).addTo(map);
-  } else {
-    userMarker.setLatLng(userPos);
-    userCircle.setLatLng(userPos);
-    userCircle.setRadius(acc);
-  }
-  cekRisiko();
+ kml.eachLayer(function(layer){
+   if(layer.toGeoJSON){
+     try{
+      const gj=layer.toGeoJSON();
+      if(gj.geometry && (gj.geometry.type==='Polygon' || gj.geometry.type==='MultiPolygon')){
+           const pt=turf.point([userPos.lng,userPos.lat]);
+           if(turf.booleanPointInPolygon(pt,gj)) danger=true;
+      }
+     }catch(e){}
+   }
+ });
+
+ document.getElementById('risk').innerHTML =
+ danger ? '<b style="color:#c0392b;">🔴 Dalam Buffer Patahan</b>' : '<b style="color:#27ae60;">🟢 Di luar Buffer</b>';
 }
 
-function onGPSError(err) {
-  const msg = { 1:'Izin GPS ditolak', 2:'Sinyal GPS tidak tersedia', 3:'GPS timeout, mencoba ulang...' };
-  document.getElementById('gps').textContent = msg[err.code] || 'Error GPS';
-}
-
-// ========== ANALISIS JARAK KE SESAR REALTIME ==========
-function cekRisiko() {
-  if (!userPos) return;
-  const pt = turf.point([userPos.lng, userPos.lat]);
-
-  // 1. Hitung jarak GPS ke As / Jalur Tengah Sesar Utama
-  let distFault = Infinity;
-  try { distFault = turf.pointToLineDistance(pt, faultLineTurf, { units:'kilometers' }); } catch(e) {}
-
-  // 2. Hitung jarak terdekat ke garis-garis zona buffer KML
-  let distBuffer = Infinity;
-  bufferLines.forEach(line => {
-    try {
-      const d = turf.pointToLineDistance(pt, line, { units:'kilometers' });
-      if (d < distBuffer) distBuffer = d;
-    } catch(e) {}
-  });
-
-  // Ambil nilai jarak yang paling minimum
-  const minDist = Math.min(distFault, distBuffer);
-
-  // Tampilkan teks info jarak ke panel HTML
-  let distText = '-';
-  if (minDist < Infinity) {
-    distText = minDist < 1
-      ? `<b>${Math.round(minDist * 1000)} m</b> dari jalur sesar`
-      : `<b>${minDist.toFixed(2)} km</b> dari jalur sesar`;
-  }
-  document.getElementById('dist').innerHTML = distText;
-
-  // Ubah status Badge Zona secara otomatis berdasarkan jarak hasil hitung Turf.js
-  let html;
-  if      (minDist < 0.1 ) html = '<span class="badge" style="background:#8B0000">🔴 Sangat Berbahaya — &lt;100m dari Sesar</span>';
-  else if (minDist < 0.5 ) html = '<span class="badge" style="background:#c0392b">🟠 Berbahaya — &lt;500m dari Sesar</span>';
-  else if (minDist < 1.0 ) html = '<span class="badge" style="background:#e67e22">🟡 Waspada — &lt;1 km dari Sesar</span>';
-  else if (minDist < 2.0 ) html = '<span class="badge" style="background:#d4ac0d">🟡 Perhatian — &lt;2 km dari Sesar</span>';
-  else                      html = '<span class="badge" style="background:#27ae60">🟢 Relatif Aman — &gt;2 km dari Sesar</span>';
-
-  document.getElementById('risk').innerHTML = html;
-}
-
-// ========== KLIK PETA = TITIK TUJUAN ==========
-let safeMarker = null;
-const safeIcon = L.divIcon({
-  className:'',
-  html:'<div style="font-size:22px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))">🏁</div>',
-  iconSize:[24,24], iconAnchor:[6,22], popupAnchor:[6,-22]
+map.on('click',e=>{
+ if(safePoint) map.removeLayer(safePoint);
+ safePoint=L.marker(e.latlng).addTo(map).bindPopup("Titik Tujuan").openPopup();
 });
 
-map.on('click', e => {
-  if (safeMarker) map.removeLayer(safeMarker);
-  safeMarker = L.marker(e.latlng, { icon:safeIcon })
-    .addTo(map).bindPopup('🏁 Titik Tujuan Evakuasi').openPopup();
-});
-
-// ========== RUTE EVAKUASI ==========
-let route = null;
-
-function buatRute() {
-  if (!userPos)    { alert('Posisi GPS belum tersedia. Tunggu beberapa saat.'); return; }
-  if (!safeMarker) { alert('Klik peta terlebih dahulu untuk menentukan titik tujuan evakuasi.'); return; }
-  if (route) map.removeControl(route);
-  route = L.Routing.control({
-    waypoints: [userPos, safeMarker.getLatLng()],
-    routeWhileDragging: false,
-    lineOptions: { styles:[{ color:'#2980b9', weight:5, opacity:0.85 }] },
-    createMarker: () => null
-  }).addTo(map);
+function buatRute(){
+ if(!userPos || !safePoint) return alert("Pastikan GPS aktif dan Anda sudah memilih titik tujuan di peta!");
+ if(route) map.removeControl(route);
+ route = L.Routing.control({
+  waypoints: [userPos, safePoint.getLatLng()],
+  createMarker: function() { return null; }
+ }).addTo(map);
 }
 
-function hapusRute() {
-  if (route)      { map.removeControl(route); route = null; }
-  if (safeMarker) { map.removeLayer(safeMarker); safeMarker = null; }
+function hapusRute(){
+ if(route) map.removeControl(route);
+ if(safePoint) map.removeLayer(safePoint);
 }
 
 function fokusGPS() {
-  if (userPos) map.setView(userPos, 16);
-  else alert('Sinyal GPS belum tersedia.');
+  if (userPos) {
+    map.setView(userPos, 15);
+  } else {
+    alert("Lokasi GPS Anda belum terkunci.");
+  }
 }
 </script>
 </body>
